@@ -31,12 +31,14 @@
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
+            android:nextFocusRight="@id/ivHistory"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             app:cardBackgroundColor="@color/surface_inset"
             app:cardCornerRadius="@dimen/radius_full"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/video_card_stroke"
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -66,15 +68,31 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <ImageView
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/ivHistory"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
             android:contentDescription="观看历史"
-            android:padding="8dp"
-            android:src="@drawable/history"
-            app:tint="@color/theme_text_secondary" />
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:nextFocusLeft="@id/searchBox"
+            android:nextFocusRight="@id/chipShortDrama"
+            app:cardBackgroundColor="@color/surface_inset"
+            app:cardCornerRadius="@dimen/radius_full"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/video_card_stroke"
+            app:strokeWidth="2dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/history"
+                app:tint="@color/theme_text_secondary" />
+
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 短剧入口：与搜索胶囊同一套填充，点了进「免费短剧」列表 -->
         <com.google.android.material.card.MaterialCardView
@@ -85,12 +103,14 @@
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
+            android:nextFocusLeft="@id/ivHistory"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             app:cardBackgroundColor="@color/surface_inset"
             app:cardCornerRadius="@dimen/radius_full"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/video_card_stroke"
+            app:strokeWidth="2dp">
 
             <TextView
                 android:layout_width="wrap_content"
