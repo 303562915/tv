@@ -197,6 +197,18 @@ class DownloadActivity : AppCompatActivity() {
         DownloadCompletionNotifier.onTasks(this, allTasks)
 
         val filtered = filteredTasks(allTasks)
+        binding.tvEmptyDownloads.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        val emptyMessage = when {
+            filtered.isNotEmpty() -> ""
+            currentFilter == "all" -> "暂无下载任务\n点右下角 + 添加下载"
+            currentFilter == "downloading" -> "暂无进行中的下载"
+            currentFilter == "completed" -> "暂无已完成的下载"
+            currentFilter == "error" -> "暂无失败的下载"
+            else -> "暂无计划中的下载"
+        }
+        if (binding.tvEmptyDownloads.text.toString() != emptyMessage) {
+            binding.tvEmptyDownloads.text = emptyMessage
+        }
 
         val structureChanged = forceSubmit ||
             filtered.size != submittedTaskIds.size ||

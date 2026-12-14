@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -31,6 +32,8 @@ class ParseLinksBottomSheet : BottomSheetDialogFragment() {
         val recyclerView = view.findViewById<RecyclerView>(R.id.linksRecyclerView)
         val emptyView = view.findViewById<View>(R.id.emptyView)
         val refreshButton = view.findViewById<TextView>(R.id.refreshButton)
+        val closeButton = view.findViewById<TextView>(R.id.closeButton)
+        ViewCompat.setAccessibilityHeading(titleText, true)
 
         // 设置标题
         titleText.text = "解析链接 (${links.size})"
@@ -57,6 +60,8 @@ class ParseLinksBottomSheet : BottomSheetDialogFragment() {
             onRefreshClickListener?.invoke()
             dismiss()
         }
+
+        closeButton.setOnClickListener { dismiss() }
     }
 
     fun setLinks(links: List<ParsedLink>) {

@@ -196,18 +196,37 @@ class SearchActivity : AppCompatActivity() {
     
     private fun updateSearchHistory() {
         val history = SearchHistoryManager.getSearchHistory()
+        val clearHistoryHadFocus = binding.btnClearHistory.hasFocus()
+        val focusedHistoryIndex = (0 until binding.chipGroupHistory.childCount)
+            .firstOrNull { binding.chipGroupHistory.getChildAt(it).hasFocus() }
+        val focusedHistoryQuery = focusedHistoryIndex
+            ?.let { binding.chipGroupHistory.getChildAt(it) as? Chip }
+            ?.text
+            ?.toString()
         binding.chipGroupHistory.removeAllViews()
         
         if (history.isEmpty()) {
             binding.historySection.visibility = View.GONE
+            binding.etSearch.nextFocusDownId = binding.rvSearchResults.id
+            if (clearHistoryHadFocus || focusedHistoryIndex != null) {
+                binding.etSearch.requestFocus()
+            }
         } else {
             binding.historySection.visibility = View.VISIBLE
-            
-            history.forEach { query ->
+            binding.etSearch.nextFocusDownId = binding.btnClearHistory.id
+            binding.btnClearHistory.nextFocusUpId = binding.etSearch.id
+
+            val chips = history.map { query ->
                 val chip = Chip(this).apply {
+                    id = View.generateViewId()
                     text = query
                     isClickable = true
+                    isFocusable = true
                     isCheckable = false
+                    foreground = ContextCompat.getDrawable(
+                        this@SearchActivity,
+                        R.drawable.bg_focus_ring
+                    )
                     setOnClickListener {
                         setSearchText(query)
                         performSearch()
@@ -219,6 +238,32 @@ class SearchActivity : AppCompatActivity() {
                     }
                 }
                 binding.chipGroupHistory.addView(chip)
+                chip
+            }
+            binding.btnClearHistory.nextFocusDownId = chips.first().id
+            chips.forEachIndexed { index, chip ->
+                chip.nextFocusUpId = if (index == 0) {
+                    binding.btnClearHistory.id
+                } else {
+                    chips[index - 1].id
+                }
+                chip.nextFocusDownId = if (index == chips.lastIndex) {
+                    binding.rvSearchResults.id
+                } else {
+                    chips[index + 1].id
+                }
+            }
+            when {
+                clearHistoryHadFocus -> binding.btnClearHistory.requestFocus()
+                focusedHistoryIndex != null -> {
+                    val matchingChip = chips.firstOrNull {
+                        it.text.toString() == focusedHistoryQuery
+                    }
+                    val fallbackChip = chips.getOrNull(
+                        focusedHistoryIndex.coerceAtMost(chips.lastIndex)
+                    )
+                    (matchingChip ?: fallbackChip ?: binding.etSearch).requestFocus()
+                }
             }
         }
     }
@@ -573,7 +618,11 @@ class SearchActivity : AppCompatActivity() {
     private fun hideSuggestions() {
         binding.cardSuggestions.visibility = View.GONE
         // 行都不显示了，输入框按「下」不能再指向它们，否则遥控器会按到一个没有落点的地方
-        binding.etSearch.nextFocusDownId = View.NO_ID
+        binding.etSearch.nextFocusDownId = if (binding.historySection.visibility == View.VISIBLE) {
+            binding.btnClearHistory.id
+        } else {
+            binding.rvSearchResults.id
+        }
         val focused = currentFocus
         if (focused != null && focused.parent === binding.suggestionPanel) {
             binding.etSearch.requestFocus()

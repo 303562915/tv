@@ -6,10 +6,16 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioGroup
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.tv.ball.R
 import com.tv.ball.databinding.BottomSheetPlayerMenuBinding
+import kotlin.math.abs
 
 /**
  * 播放器侧滑菜单
@@ -30,9 +36,11 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
     private var pipEnabled = false
     
     private var currentSpeed = 1.0f
+    private var currentAspectRatioMode = AspectRatioManager.AspectRatioMode.FIT
     private var skipIntroEnabled = true
     private var skipOutroEnabled = false
     private var currentRepeatMode = com.google.android.exoplayer2.Player.REPEAT_MODE_OFF
+    private var updatingAspectRatioSelection = false
 
     // 睡眠定时器的倒计时活在播放页里，菜单只拿状态、回传档位，避免菜单一关计时就断
     private var sleepTimerStateProvider: (() -> SleepTimerState)? = null
@@ -90,18 +98,29 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
     }
     
     private fun setupViews() {
+        ViewCompat.setAccessibilityHeading(binding.playerMenuTitle, true)
+
         // 画面比例选择
-        binding.aspectRatioGroup.setOnCheckedChangeListener { _, checkedId ->
-            val mode = when (checkedId) {
-                binding.aspectRatioFit.id -> AspectRatioManager.AspectRatioMode.FIT
-                binding.aspectRatio169.id -> AspectRatioManager.AspectRatioMode.FIXED_WIDTH
-                binding.aspectRatio43.id -> AspectRatioManager.AspectRatioMode.FIXED_HEIGHT
-                binding.aspectRatioFill.id -> AspectRatioManager.AspectRatioMode.FILL
-                binding.aspectRatioZoom.id -> AspectRatioManager.AspectRatioMode.ZOOM
-                else -> AspectRatioManager.AspectRatioMode.FIT
+        val aspectRatioListener = RadioGroup.OnCheckedChangeListener { group, checkedId ->
+            if (!updatingAspectRatioSelection && checkedId != View.NO_ID) {
+                updatingAspectRatioSelection = true
+                val otherGroup = if (group.id == binding.aspectRatioGroup.id) {
+                    binding.aspectRatioSecondaryGroup
+                } else {
+                    binding.aspectRatioGroup
+                }
+                otherGroup.clearCheck()
+                updatingAspectRatioSelection = false
+
+                aspectRatioModeFor(checkedId)?.let { mode ->
+                    currentAspectRatioMode = mode
+                    onAspectRatioSelected?.invoke(mode)
+                }
             }
-            onAspectRatioSelected?.invoke(mode)
         }
+        binding.aspectRatioGroup.setOnCheckedChangeListener(aspectRatioListener)
+        binding.aspectRatioSecondaryGroup.setOnCheckedChangeListener(aspectRatioListener)
+        setCurrentAspectRatio(currentAspectRatioMode)
         
         // 倍速滑动条
         binding.speedSeekBar.max = 30 // 0.5x - 2.0x，步进0.05
@@ -114,6 +133,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
                 binding.speedValueText.text = String.format("%.2fx", speed)
                 if (fromUser) {
                     currentSpeed = speed
+                    refreshSpeedPresetButtons()
                 }
             }
             
@@ -131,6 +151,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
         binding.speed125Button.setOnClickListener { setSpeed(1.25f) }
         binding.speed15Button.setOnClickListener { setSpeed(1.5f) }
         binding.speed20Button.setOnClickListener { setSpeed(2.0f) }
+        refreshSpeedPresetButtons()
         
         // 投屏按钮
         binding.castButton.setOnClickListener {
@@ -207,12 +228,14 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
         // 置灰靠透明度和文字一起表达，光靠 isEnabled 在深色底上看不出来
         binding.rowPip.alpha = if (pipEnabled) 1f else 0.4f
         binding.tvPipValue.text = if (pipEnabled) "进入" else "不支持"
+        updateStatusRow(binding.rowPip, binding.tvPipValue, "画中画")
     }
     
     private fun refreshSleepTimerState() {
         val binding = _binding ?: return
         val state = sleepTimerStateProvider?.invoke() ?: SleepTimerState(0, "关闭")
         binding.tvSleepTimerValue.text = state.statusText
+        updateStatusRow(binding.rowSleepTimer, binding.tvSleepTimerValue, "睡眠定时器")
     }
 
     private fun showSleepTimerDialog() {
@@ -242,6 +265,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
         val binding = _binding ?: return
         val state = subtitleStateProvider?.invoke() ?: SubtitleUiState("未加载", false)
         binding.tvSubtitleValue.text = state.statusText
+        updateStatusRow(binding.rowSubtitle, binding.tvSubtitleValue, "字幕")
     }
 
     private fun showSubtitleDialog() {
@@ -266,6 +290,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
     private fun refreshDebugInfoState() {
         val binding = _binding ?: return
         binding.tvDebugInfoValue.text = if (debugInfoEnabled) "开" else "关"
+        updateStatusRow(binding.rowDebugInfo, binding.tvDebugInfoValue, "调试信息")
     }
 
     /** 点一下翻转：先刷本行文字再回传，播放页不回调也不会显示成反的。 */
@@ -278,6 +303,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
     private fun refreshBackgroundPlayState() {
         val binding = _binding ?: return
         binding.tvBackgroundPlayValue.text = if (backgroundPlayEnabled) "开" else "关"
+        updateStatusRow(binding.rowBackgroundPlay, binding.tvBackgroundPlayValue, "允许后台播放")
     }
 
     /** 点一下翻转：先刷本行文字再回传，播放页负责落盘（user_prefs / playback_background_enabled）。 */
@@ -291,7 +317,42 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
         currentSpeed = speed
         binding.speedSeekBar.progress = ((speed - 0.5f) / 0.05f).toInt()
         binding.speedValueText.text = String.format("%.2fx", speed)
+        refreshSpeedPresetButtons()
         onSpeedChanged?.invoke(speed)
+    }
+
+    private fun refreshSpeedPresetButtons() {
+        val presets = listOf(
+            binding.speed05Button to 0.5f,
+            binding.speed075Button to 0.75f,
+            binding.speed10Button to 1.0f,
+            binding.speed125Button to 1.25f,
+            binding.speed15Button to 1.5f,
+            binding.speed20Button to 2.0f
+        )
+        presets.forEach { (button, speed) ->
+            val isCurrent = abs(currentSpeed - speed) < 0.001f
+            button.setBackgroundResource(
+                if (isCurrent) R.drawable.bg_dialog_button_primary
+                else R.drawable.bg_dialog_button_secondary
+            )
+            button.setTextColor(
+                ContextCompat.getColor(
+                    button.context,
+                    if (isCurrent) R.color.theme_on_primary else R.color.theme_text_primary
+                )
+            )
+            button.contentDescription = if (isCurrent) {
+                "${button.text}，当前倍速"
+            } else {
+                "设置为${button.text}"
+            }
+        }
+    }
+
+    private fun updateStatusRow(row: View, value: TextView, label: String) {
+        value.setTextColor(ContextCompat.getColor(value.context, R.color.theme_primary))
+        row.contentDescription = "${label}，${value.text}"
     }
     
     fun setCurrentSpeed(speed: Float) {
@@ -299,6 +360,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
         if (_binding != null) {
             binding.speedSeekBar.progress = ((speed - 0.5f) / 0.05f).toInt()
             binding.speedValueText.text = String.format("%.2fx", speed)
+            refreshSpeedPresetButtons()
         }
     }
     
@@ -317,6 +379,7 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
     }
     
     fun setCurrentAspectRatio(mode: AspectRatioManager.AspectRatioMode) {
+        currentAspectRatioMode = mode
         if (_binding != null) {
             val checkedId = when (mode) {
                 AspectRatioManager.AspectRatioMode.FIT -> binding.aspectRatioFit.id
@@ -325,9 +388,27 @@ class PlayerMenuBottomSheet : BottomSheetDialogFragment() {
                 AspectRatioManager.AspectRatioMode.FILL -> binding.aspectRatioFill.id
                 AspectRatioManager.AspectRatioMode.ZOOM -> binding.aspectRatioZoom.id
             }
-            binding.aspectRatioGroup.check(checkedId)
+            updatingAspectRatioSelection = true
+            if (checkedId == binding.aspectRatioFill.id || checkedId == binding.aspectRatioZoom.id) {
+                binding.aspectRatioGroup.clearCheck()
+                binding.aspectRatioSecondaryGroup.check(checkedId)
+            } else {
+                binding.aspectRatioSecondaryGroup.clearCheck()
+                binding.aspectRatioGroup.check(checkedId)
+            }
+            updatingAspectRatioSelection = false
         }
     }
+
+    private fun aspectRatioModeFor(checkedId: Int): AspectRatioManager.AspectRatioMode? =
+        when (checkedId) {
+            binding.aspectRatioFit.id -> AspectRatioManager.AspectRatioMode.FIT
+            binding.aspectRatio169.id -> AspectRatioManager.AspectRatioMode.FIXED_WIDTH
+            binding.aspectRatio43.id -> AspectRatioManager.AspectRatioMode.FIXED_HEIGHT
+            binding.aspectRatioFill.id -> AspectRatioManager.AspectRatioMode.FILL
+            binding.aspectRatioZoom.id -> AspectRatioManager.AspectRatioMode.ZOOM
+            else -> null
+        }
     
     fun setOnAspectRatioSelectedListener(listener: (AspectRatioManager.AspectRatioMode) -> Unit) {
         this.onAspectRatioSelected = listener

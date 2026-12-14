@@ -47,16 +47,30 @@ class PageFooterAdapter(
             when (state) {
                 PageFooterState.HIDDEN -> {
                     binding.root.visibility = View.GONE
+                    binding.root.clearFocus()
+                    binding.root.isFocusable = false
+                    binding.root.isClickable = false
+                    binding.root.foreground = null
                     binding.root.setOnClickListener(null)
                 }
                 PageFooterState.LOADING -> {
                     binding.root.visibility = View.VISIBLE
+                    binding.root.clearFocus()
+                    binding.root.isFocusable = false
+                    binding.root.isClickable = false
+                    binding.root.foreground = null
                     binding.footerProgress.visibility = View.VISIBLE
                     binding.footerText.text = "加载中…"
                     binding.root.setOnClickListener(null)
                 }
                 PageFooterState.ERROR -> {
                     binding.root.visibility = View.VISIBLE
+                    binding.root.isFocusable = true
+                    binding.root.isClickable = true
+                    binding.root.foreground = androidx.core.content.ContextCompat.getDrawable(
+                        binding.root.context,
+                        R.drawable.bg_focus_ring
+                    )
                     binding.footerProgress.visibility = View.INVISIBLE
                     binding.footerText.text = "加载失败，点击重试"
                     binding.root.setOnClickListener { onRetry() }

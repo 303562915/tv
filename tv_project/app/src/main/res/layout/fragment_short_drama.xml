@@ -25,8 +25,8 @@
         android:background="@color/theme_background"
         app:tabMode="scrollable"
         app:tabTextColor="@color/theme_text_secondary"
-        app:tabSelectedTextColor="@color/theme_accent"
-        app:tabIndicatorColor="@color/theme_accent"
+        app:tabSelectedTextColor="@color/theme_primary"
+        app:tabIndicatorColor="@color/theme_primary"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -51,7 +51,10 @@
                     android:id="@+id/recyclerView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="8dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:clipToPadding="false" />
 
                 <!-- 首屏骨架：6 个占位卡片，和真实网格同一套 LayoutManager，列数一致才不跳位 -->
@@ -59,19 +62,45 @@
                     android:id="@+id/skeletonRecycler"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="8dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
+                    android:importantForAccessibility="noHideDescendants"
                     android:clipToPadding="false"
                     android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/emptyView"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/emptyPanel"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="@string/short_drama_empty"
-                    android:textSize="@dimen/text_title"
-                    android:textColor="@color/theme_text_secondary"
-                    android:visibility="gone" />
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/section_gap"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/emptyView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:text="@string/short_drama_empty"
+                        android:textAppearance="@style/TextAppearance.TVPlayer.Body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRetry"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_gap"
+                        android:foreground="@drawable/bg_fav_chip_focus"
+                        android:minHeight="48dp"
+                        android:text="@string/retry"
+                        android:visibility="gone" />
+
+                </LinearLayout>
 
             </FrameLayout>
 
@@ -85,8 +114,9 @@
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
                 android:textColor="@color/theme_text_secondary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_caption"
                 android:background="?attr/selectableItemBackground"
+                android:foreground="@drawable/bg_focus_ring"
                 android:visibility="gone" />
 
         </LinearLayout>

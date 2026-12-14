@@ -50,6 +50,23 @@ class LocalVideoAdapter(
     inner class ViewHolder(
         private val binding: ItemLocalVideoFolderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
+
+        init {
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                binding.root.strokeWidth = if (hasFocus) dp(2) else 0
+                if (hasFocus) {
+                    binding.root.setStrokeColor(
+                        androidx.core.content.ContextCompat.getColor(
+                            binding.root.context,
+                            com.tv.ball.R.color.theme_primary
+                        )
+                    )
+                }
+            }
+        }
+
+        private fun dp(value: Int): Int =
+            (value * binding.root.resources.displayMetrics.density + 0.5f).toInt()
         
         fun bind(folder: VideoFolder) {
             binding.folderName.text = folder.folderName

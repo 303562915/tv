@@ -157,7 +157,7 @@ class ShortDramaActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.tvFooter.setOnClickListener { retryFromFooter() }
         // 空态在「首屏/搜索失败」时是可点的重试入口（见 renderState 里的 loadFailed）
-        binding.emptyView.setOnClickListener { retryFromEmptyState() }
+        binding.btnRetry.setOnClickListener { retryFromEmptyState() }
 
         // 重建（进程被杀 / 屏幕旋转）时把滚动位置捡回来，Tab 记忆由 setupTabs 自己负责
         pendingScrollPosition = savedInstanceState?.getInt(KEY_SCROLL_POSITION, RecyclerView.NO_POSITION)
@@ -274,7 +274,10 @@ class ShortDramaActivity : AppCompatActivity() {
                 textSize = 13f
                 setTextColor(textColor)
                 background = chipBg?.constantState?.newDrawable()?.mutate()
-                setPadding(dp(14), dp(6), dp(14), dp(6))
+                foreground = ContextCompat.getDrawable(this@ShortDramaActivity, R.drawable.bg_fav_chip_focus)
+                gravity = android.view.Gravity.CENTER
+                minHeight = dp(48)
+                setPaddingRelative(dp(14), dp(6), dp(14), dp(6))
                 isClickable = true
                 isFocusable = true
                 layoutParams = LinearLayout.LayoutParams(
@@ -302,6 +305,8 @@ class ShortDramaActivity : AppCompatActivity() {
     // ---------------- 搜索：防抖 / 历史 / 提交 ----------------
 
     private fun setupSearch() {
+        updateClearButton()
+
         // 回车（IME_ACTION_SEARCH 或物理 Enter）= 立即搜，并把在途的 300ms 防抖掐掉
         binding.etSearch.setOnEditorActionListener { _, actionId, event ->
             val enterDown = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
@@ -476,11 +481,10 @@ class ShortDramaActivity : AppCompatActivity() {
      * 注意：watcher 里的调用点在 suppressWatcher 判断之前，所以程序化填词/清空也会走到这里。
      */
     private fun updateClearButton() {
-        binding.btnClearSearch.visibility = if (binding.etSearch.text.isNullOrEmpty()) {
-            View.GONE
-        } else {
-            View.VISIBLE
-        }
+        val show = !binding.etSearch.text.isNullOrEmpty()
+        binding.btnClearSearch.visibility = if (show) View.VISIBLE else View.GONE
+        binding.btnClearSearch.isFocusable = show
+        binding.btnClearSearch.isFocusableInTouchMode = show
     }
 
     private fun hideKeyboard() {
@@ -608,32 +612,28 @@ class ShortDramaActivity : AppCompatActivity() {
     private fun renderFooter() {
         val hasItems = viewModel.dramas.value.isNotEmpty()
         val footer = binding.tvFooter
+        val canRetry = footerFailed && hasItems
+        footer.isClickable = canRetry
+        footer.isFocusable = canRetry
         when {
-            footerFailed -> {
-                footer.text = "加载失败，点我重试"
-                footer.isClickable = true
+            canRetry -> {
+                footer.text = "加载更多失败，重试"
                 footer.visibility = View.VISIBLE
             }
             noMore && hasItems -> {
                 footer.text = "没有更多了"
-                footer.isClickable = false
                 footer.visibility = View.VISIBLE
             }
             appendRequested && hasItems -> {
                 footer.text = "加载中…"
-                footer.isClickable = false
                 footer.visibility = View.VISIBLE
             }
-            else -> {
-                footer.isClickable = false
-                footer.visibility = View.GONE
-            }
+            else -> footer.visibility = View.GONE
         }
     }
 
     /**
-     * 空态点击：只在「首屏/搜索这一轮失败过」时可点（renderState 里 `isClickable = loadFailed`，
-     * 这里再判一次，避免某次状态竞争下把「没有内容」当成失败去重试）。
+     * 首屏或搜索失败后，可以重试当前请求。这里再检查一次失败状态。
      * 重试语义与下拉刷新一致：搜索态重搜当前词，分类浏览重拉当前分类第一页。
      */
     private fun retryFromEmptyState() {
@@ -684,22 +684,16 @@ class ShortDramaActivity : AppCompatActivity() {
         // 首屏骨架只在「第一次加载且一条都没有」时出现；下拉刷新已有内容时走系统转圈
         binding.skeletonRecycler.visibility = if (firstLoad) View.VISIBLE else View.GONE
         binding.recyclerView.visibility = if (empty) View.GONE else View.VISIBLE
-        binding.emptyView.visibility = if (empty && !loading) View.VISIBLE else View.GONE
-        // 空态文案要带上下文，一句「暂无短剧」让人分不清是「这个词没搜到」还是「这个分类本来就没货」，
-        // 也不知道下一步该干什么：
-        // · 请求真的失败过 → 空态就是重试入口（首屏失败原来只有一条转瞬即逝的 Toast，
-        //   用户看不出是失败，也没地方点重试）；
-        // · 搜索态 → 把关键词回显出来，提示换个词；
-        // · 分类浏览 → 说明是这个分类暂时没内容，并提示下拉能刷新。
-        if (loadFailed) {
-            binding.emptyView.text = "加载失败，点我重试"
-        } else if (keyword.isEmpty()) {
-            binding.emptyView.text = "该分类暂时没有短剧，下拉可以刷新"
-        } else {
-            binding.emptyView.text = "没搜到「$keyword」，换个词试试"
+        val showEmpty = empty && !loading
+        binding.emptyPanel.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        binding.btnRetry.visibility = if (showEmpty && loadFailed) View.VISIBLE else View.GONE
+        if (showEmpty) {
+            binding.emptyView.text = when {
+                loadFailed -> getString(R.string.home_load_failed)
+                keyword.isEmpty() -> "该分类暂时没有短剧，下拉可以刷新"
+                else -> "没搜到「$keyword」，换个词试试"
+            }
         }
-        // 只有失败态的空态可点；「没有内容」点了也变不出内容，别给假的可点反馈
-        binding.emptyView.isClickable = loadFailed
         // 下拉刷新保留自己的转圈（即使列表被清空、骨架同时出现）；翻页时不用整页转圈
         binding.swipeRefresh.isRefreshing =
             loading && (pullRefreshing || (!firstLoad && !appendRequested))

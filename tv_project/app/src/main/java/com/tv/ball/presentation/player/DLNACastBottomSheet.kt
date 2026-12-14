@@ -372,6 +372,7 @@ class DLNADeviceAdapter(
         fun bind(device: DLNADevice) {
             binding.deviceName.text = device.name
             binding.deviceIp.text = device.ipAddress
+            binding.root.contentDescription = "${device.name}，${device.ipAddress}，选择投屏设备"
 
             // 根据设备名称设置图标
             val iconRes = when {

@@ -304,6 +304,29 @@ class EpisodeSelectorAdapter(
             val isSelected = currentPosition != RecyclerView.NO_POSITION &&
                 (currentPosition == currentIndex ||
                     (!selectedUrl.isNullOrEmpty() && episode.url == selectedUrl))
+            val isLastWatched = !lastWatchedUrl.isNullOrEmpty() && episode.url == lastWatchedUrl
+            val updateCardStroke: (Boolean) -> Unit = { hasFocus ->
+                val strokeWidth = when {
+                    hasFocus -> dpToPx(2f)
+                    compact && isSelected -> dpToPx(1f)
+                    !compact && isLastWatched -> dpToPx(2f)
+                    else -> 0
+                }
+                binding.episodeCard.strokeWidth = strokeWidth
+                if (strokeWidth > 0) {
+                    val needsContrast = isSelected && (hasFocus || isLastWatched)
+                    binding.episodeCard.setStrokeColor(
+                        ContextCompat.getColor(
+                            binding.root.context,
+                            if (needsContrast) R.color.theme_on_primary else R.color.theme_primary
+                        )
+                    )
+                }
+            }
+            binding.episodeCard.setOnFocusChangeListener { _, hasFocus ->
+                updateCardStroke(hasFocus)
+            }
+            updateCardStroke(binding.episodeCard.hasFocus())
 
             if (compact) {
                 // 竖屏小格子：只显示集数，灰底；当前集换字色 + 加粗 + 主题色描边，不用实心色块
@@ -322,15 +345,6 @@ class EpisodeSelectorAdapter(
                 )
                 // 当前集再加粗（复用 holder 时要显式回落，否则未选中项会残留粗体）
                 binding.episodeNumber.typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                // 当前集 1dp 主题色描边，未选中不描边
-                if (isSelected) {
-                    binding.episodeCard.strokeWidth = dpToPx(1f)
-                    binding.episodeCard.setStrokeColor(
-                        ContextCompat.getColor(binding.root.context, R.color.theme_primary)
-                    )
-                } else {
-                    binding.episodeCard.strokeWidth = 0
-                }
                 binding.episodeCard.setOnClickListener {
                     val clickPosition = bindingAdapterPosition
                     if (clickPosition != RecyclerView.NO_POSITION) {
@@ -346,13 +360,22 @@ class EpisodeSelectorAdapter(
             if (isSelected) {
                 // 选中状态：使用主题色背景 + 白色文字
                 binding.episodeCard.setCardBackgroundColor(
-                    ContextCompat.getColor(binding.root.context, R.color.primary)
+                    ContextCompat.getColor(
+                        binding.root.context,
+                        if (useThemeColors) R.color.theme_primary else R.color.primary
+                    )
                 )
                 binding.episodeNumber.setTextColor(
-                    ContextCompat.getColor(binding.root.context, android.R.color.white)
+                    ContextCompat.getColor(
+                        binding.root.context,
+                        if (useThemeColors) R.color.theme_on_primary else android.R.color.white
+                    )
                 )
                 binding.episodeNameText.setTextColor(
-                    ContextCompat.getColor(binding.root.context, android.R.color.white)
+                    ContextCompat.getColor(
+                        binding.root.context,
+                        if (useThemeColors) R.color.theme_on_primary else android.R.color.white
+                    )
                 )
             } else if (useThemeColors) {
                 // 详情页网格：全部走主题色，夜间模式下未选中的格子不再是白底黑字
@@ -392,21 +415,17 @@ class EpisodeSelectorAdapter(
                 }
             }
 
-            // 「上次看到这一集」：2dp 主题色描边（详情页模式的角标表达）。
-            // 选中态是实心底色，描边叠在上面依旧看得出；复用的 holder 必须显式清掉描边，
-            // 否则角标会跟着格子乱跑
-            val isLastWatched = !lastWatchedUrl.isNullOrEmpty() && episode.url == lastWatchedUrl
-            if (isLastWatched) {
-                binding.episodeCard.strokeWidth = dpToPx(2f)
-                binding.episodeCard.setStrokeColor(
-                    ContextCompat.getColor(binding.root.context, R.color.theme_primary)
-                )
-            } else {
-                binding.episodeCard.strokeWidth = 0
-            }
-
             // 无障碍：整格念「第X集 剧集名」，否则读屏只会念出一个孤立数字
-            binding.episodeCard.contentDescription = "第${episodeNumber}集 ${episode.name}"
+            val episodeState = when {
+                isSelected && isLastWatched -> "已选中，上次播放"
+                isSelected -> "已选中"
+                isLastWatched -> "上次播放"
+                else -> null
+            }
+            binding.episodeCard.contentDescription = listOfNotNull(
+                "第${episodeNumber}集 ${episode.name}",
+                episodeState
+            ).joinToString("，")
 
             binding.episodeCard.setOnClickListener {
                 val clickPosition = bindingAdapterPosition

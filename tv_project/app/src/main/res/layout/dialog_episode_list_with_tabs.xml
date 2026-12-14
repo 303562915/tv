@@ -18,6 +18,7 @@
         android:paddingBottom="8dp">
 
         <TextView
+            android:id="@+id/episodesHeading"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

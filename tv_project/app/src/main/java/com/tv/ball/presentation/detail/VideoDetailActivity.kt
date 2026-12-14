@@ -6,6 +6,10 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -33,6 +37,8 @@ class VideoDetailActivity : AppCompatActivity() {
     private var episodeGroups: List<EpisodeGroup> = emptyList()
     private var originalEpisodes: List<Episode> = emptyList() // 保存原始剧集列表（带线路前缀）
     private var currentGroupIndex = 0
+    private var lastWatchedUrl: String? = null
+    private var resolvingHistory = false
 
     /** 详情地址：失败重试要复用，所以提成成员（原先是 onCreate 里的局部变量） */
     private var detailUrl: String = ""
@@ -68,15 +74,30 @@ class VideoDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityVideoDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setAccessibilityHeading(binding.tvTitle, true)
+        ViewCompat.setAccessibilityHeading(binding.tvEpisodesHeading, true)
 
-        // 设置透明沉浸式状态栏：深色模式下改用浅色图标，避免深底配深色图标看不见
-        val isNightMode = (resources.configuration.uiMode and
-            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        com.tv.ball.utils.StatusBarUtils.setupTransparentStatusBar(this, lightStatusBar = !isNightMode)
+        // 封面延伸到状态栏下方，顶部渐变保持返回按钮和系统图标清晰。
+        com.tv.ball.utils.StatusBarUtils.setupTransparentStatusBar(this, lightStatusBar = false)
+        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val contentPaddingBottom = binding.detailContent.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val safeArea = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            binding.toolbar.updatePadding(top = toolbarPaddingTop + safeArea.top)
+            binding.detailContent.updatePadding(bottom = contentPaddingBottom + safeArea.bottom)
+            binding.root.updatePadding(left = safeArea.left, right = safeArea.right)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
 
         // 折叠工具栏：返回箭头，否则只能靠系统返回键
         binding.toolbar.setNavigationIcon(R.drawable.ic_back)
+        binding.toolbar.navigationIcon?.mutate()?.let { icon ->
+            DrawableCompat.setTint(icon, android.graphics.Color.WHITE)
+            binding.toolbar.navigationIcon = icon
+        }
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         val videoIdOrUrl = intent.getStringExtra("DETAIL_URL")
@@ -157,12 +178,7 @@ class VideoDetailActivity : AppCompatActivity() {
             compact = false,
             useThemeColors = true
         ) { _, episode ->
-            // 检查是否是网盘资源
-            if (episode.isCloudStorage) {
-                showCloudStorageDialog(episode)
-            } else {
-                playEpisode(episode)
-            }
+            openEpisode(episode)
         }
 
         // 长按格子 = 复制这一集的播放地址（网盘集复制的是网盘链接，一样有用）
@@ -219,8 +235,13 @@ class VideoDetailActivity : AppCompatActivity() {
         })
     }
 
-    /** 失败态重试、收藏、分享这一排 */
+    /** 主操作与选集共用同一个入口，网盘资源也按原来的方式处理。 */
     private fun setupActions() {
+        binding.btnPlay.setOnClickListener {
+            if (!viewModel.isLoading.value && !resolvingHistory) {
+                primaryEpisode()?.let(::openEpisode)
+            }
+        }
         binding.btnRetry.setOnClickListener { retryLoadVideoDetail() }
 
         // 错误文案本身也可点重试（与短剧详情同一套交互）
@@ -233,6 +254,30 @@ class VideoDetailActivity : AppCompatActivity() {
 
         // 分享：标题 + 详情地址，纯文本
         binding.btnShare.setOnClickListener { shareVideo() }
+    }
+
+    private fun openEpisode(episode: Episode) {
+        if (episode.isCloudStorage) showCloudStorageDialog(episode) else playEpisode(episode)
+    }
+
+    private fun primaryEpisode(): Episode? {
+        val episodes = episodeGroups.getOrNull(currentGroupIndex)?.episodes.orEmpty()
+        return lastWatchedUrl?.let { url -> episodes.firstOrNull { it.url == url } }
+            ?: episodes.firstOrNull { it.url.isNotBlank() }
+    }
+
+    private fun renderPlayAction() {
+        val loading = viewModel.isLoading.value || resolvingHistory
+        val episode = primaryEpisode()
+        binding.btnPlay.isEnabled = !loading && episode != null
+        binding.btnPlay.setText(
+            when {
+                loading -> R.string.loading
+                episode == null -> R.string.short_drama_detail_no_episodes
+                episode.isCloudStorage || episode.url != lastWatchedUrl -> R.string.common_play
+                else -> R.string.history_continue
+            }
+        )
     }
 
     /**
@@ -446,6 +491,11 @@ class VideoDetailActivity : AppCompatActivity() {
                     if (index == selectedPosition) R.color.theme_primary else R.color.theme_text_secondary
                 )
             )
+            textView.setTypeface(null, if (index == selectedPosition) {
+                android.graphics.Typeface.BOLD
+            } else {
+                android.graphics.Typeface.NORMAL
+            })
         }
     }
 
@@ -510,6 +560,7 @@ class VideoDetailActivity : AppCompatActivity() {
 
         binding.tvEpisodeExpand.visibility = if (needExpand) View.VISIBLE else View.GONE
         updateEpisodeExpandText()
+        renderPlayAction()
     }
 
     /**
@@ -621,6 +672,7 @@ class VideoDetailActivity : AppCompatActivity() {
      */
     private fun selectLastPlayedEpisode(videoTitle: String, allEpisodes: List<Episode>) {
         if (videoTitle.isBlank() || allEpisodes.isEmpty()) return
+        resolvingHistory = true
         lifecycleScope.launch {
             try {
                 // 历史记录走 DI 里已有的 HistoryRepository，不再每次 new 一个 LocalDataSource
@@ -640,9 +692,6 @@ class VideoDetailActivity : AppCompatActivity() {
                     binding.tvLastWatched.visibility = View.GONE
                     return@launch
                 }
-
-                // 「看到第几集」的角标：先记在 Adapter 上，切线路重新 submitList 也不会丢
-                episodeAdapter.setLastWatchedEpisode(matchedEpisode)
 
                 // 找到匹配的集数，切换到对应的线路
                 val groupIndex = episodeGroups.indexOfFirst { group ->
@@ -670,6 +719,9 @@ class VideoDetailActivity : AppCompatActivity() {
                     return@launch
                 }
 
+                lastWatchedUrl = matchedEpisode.url.takeIf { it.isNotBlank() }
+                episodeAdapter.setLastWatchedEpisode(matchedEpisode)
+
                 // 集号按当前线路内的顺序算，别拿原始列表的下标（带前缀时会对不上）
                 binding.tvLastWatched.text = "上次看到第${position + 1}集"
                 binding.tvLastWatched.visibility = View.VISIBLE
@@ -692,6 +744,9 @@ class VideoDetailActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 android.util.Log.e(TAG, "读取上次播放集数失败", e)
+            } finally {
+                resolvingHistory = false
+                renderPlayAction()
             }
         }
     }
@@ -780,16 +835,24 @@ class VideoDetailActivity : AppCompatActivity() {
 
     private fun bindDetail(detail: VideoDetail) {
         binding.tvTitle.text = detail.title
-        // 折叠后的标题：折叠状态走 contentScrim（theme_primary）上的白字
+        // 工具栏仅在折叠时显示标题，展开时保留信息区的主标题。
         binding.collapsingToolbar.title = detail.title
-        binding.tvDescription.text = detail.description
+        bindMeta(binding.tvDescription, detail.description)
+        bindMeta(
+            binding.tvMetadata,
+            listOf(detail.year, detail.area, detail.type)
+                .map(String::trim)
+                .filter(String::isNotEmpty)
+                .joinToString(" · ")
+        )
 
         // 保存原始剧集列表（带线路前缀）
         originalEpisodes = detail.episodes
+        lastWatchedUrl = null
+        episodeAdapter.setLastWatchedEpisode(null)
+        episodeAdapter.setSelectedEpisode(null)
+        binding.tvLastWatched.visibility = View.GONE
 
-        bindMeta(binding.tvYear, detail.year)
-        bindMeta(binding.tvArea, detail.area)
-        bindMeta(binding.tvType, detail.type)
         bindMeta(binding.tvDirector, detail.director, "导演: ")
         bindMeta(binding.tvActor, detail.actor, "主演: ")
 
@@ -814,7 +877,14 @@ class VideoDetailActivity : AppCompatActivity() {
 
             // 列表提交完成后,查找并选中上次播放的集数
             selectLastPlayedEpisode(detail.title, detail.episodes)
+        } else {
+            episodesExpanded = false
+            episodeAdapter.submitEpisodes(emptyList())
+            binding.tvEpisodeExpand.visibility = View.GONE
         }
+        binding.tabLayout.visibility = if (grouped.isEmpty()) View.GONE else View.VISIBLE
+        binding.rvEpisodes.visibility = if (grouped.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvEpisodesEmpty.visibility = if (grouped.isEmpty()) View.VISIBLE else View.GONE
     }
 
     /**
@@ -831,6 +901,7 @@ class VideoDetailActivity : AppCompatActivity() {
         val fatal = fatalUrlError
 
         binding.progressBar.visibility = if (loading) View.VISIBLE else View.GONE
+        renderPlayAction()
 
         val contentVisible = hasDetail || (!loading && fatal == null && errorMsg == null)
         binding.cardInfo.visibility = if (contentVisible) View.VISIBLE else View.INVISIBLE

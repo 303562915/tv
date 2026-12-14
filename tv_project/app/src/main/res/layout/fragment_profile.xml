@@ -9,7 +9,7 @@
   TrailingIcon 18），组与组之间统一用 group_gap 的 View 占位，不再用 marginTop 混写。
 
   四条硬约定：
-  1) 整页不可滚动（根节点是普通 LinearLayout，不是 NestedScrollView），内容必须一屏放下；
+  1) 整页可滚动（根节点为 NestedScrollView），窄屏和大字体下入口仍可到达；
   2) 每行统一 background=@drawable/bg_profile_row，焦点/按下由该 selector 给底色，
      禁止再叠 ?attr/selectableItemBackground；
   3) 遥控器焦点链 profileUserCard → rowLocalVideo → rowFavorite → rowHistory →
@@ -22,11 +22,9 @@
   MainActivity 又通过 StatusBarUtils 让窗口边到边（decorFitsSystemWindows=false），
   两份 inset 都不会有人替本页扣。
 
-  但本页**不要** XML 的窗口 inset 自适应属性：它会把导航栏底部 inset
-  一起塞进 paddingBottom，而本页曾经是全项目唯一不可滚动的固定高度页，
-  矮屏 + 三键导航时最后一张卡会被裁掉 30~43dp。
-  现在「设置」卡多了一行「全部功能」，再固定高度就一定会裁，所以整页改成 NestedScrollView
-  （遥控器焦点落到下方行时会自动把它滚进可视区），inset 仍然只作用在外层可视区上。
+  本页**不要** XML 的窗口 inset 自适应属性：它会把导航栏底部 inset
+  一起塞进 paddingBottom。inset 由代码精确处理。
+  inset 由代码精确处理，遥控器焦点落到下方行时由 NestedScrollView 自动将其滚入可视区。
   所以 inset 改成代码级精确处理（ProfileFragment.applyWindowInsets）：
   只把 top 加到 paddingTop（= 状态栏 inset + 8dp），bottom 固定 12dp，left/right 取 inset 原值。
   这里的 paddingTop=8dp 只是视觉间距基准值，运行时代码会覆盖成 状态栏 inset + 8dp。
@@ -123,8 +121,9 @@
 
                     <TextView
                         android:id="@+id/profileUserName"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/profile_user_default"

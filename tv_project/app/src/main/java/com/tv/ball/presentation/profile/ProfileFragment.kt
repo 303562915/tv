@@ -70,8 +70,7 @@ class ProfileFragment : Fragment() {
     /**
      * 顶部 inset 由代码精确加，不用 XML 的 android:fitsSystemWindows。
      *
-     * fitsSystemWindows 会把导航栏 inset 一起加成 paddingBottom，而本页不可滚动、内容必须一屏放下，
-     * 矮屏 + 三键导航时最后一卡会被裁掉。所以这里只吃 top（及左右），bottom 固定 12dp，
+     * fitsSystemWindows 会把导航栏 inset 一起加成 paddingBottom。这里只吃 top（及左右），bottom 固定 12dp，
      * 底部留给 FloatingNavDock 自己处理。不 consume，inset 继续往下传。
      */
     private fun applyWindowInsets() {

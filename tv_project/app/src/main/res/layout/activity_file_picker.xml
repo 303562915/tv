@@ -27,13 +27,17 @@
             android:paddingEnd="16dp">
 
             <!-- 返回按钮 -->
-            <ImageView
+            <ImageButton
                 android:id="@+id/btnBack"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:foreground="@drawable/bg_focus_ring"
+                android:padding="12dp"
                 android:src="@drawable/back"
-                android:tint="@color/theme_text_primary"
-                android:contentDescription="返回" />
+                android:scaleType="centerInside"
+                android:contentDescription="@string/nav_back"
+                android:tint="@color/theme_text_primary" />
 
             <!-- 标题 -->
             <TextView
@@ -44,7 +48,7 @@
                 android:textSize="@dimen/text_headline"
                 android:textStyle="bold"
                 android:textColor="@color/theme_text_primary"
-                android:layout_marginStart="24dp" />
+                android:layout_marginStart="8dp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -56,15 +60,43 @@
         android:text="路径: /storage/emulated/0"
         android:textSize="@dimen/text_body"
         android:textColor="@color/theme_text_secondary"
-        android:padding="12dp"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:minHeight="48dp"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:ellipsize="middle"
+        android:gravity="center_vertical"
         android:background="@color/surface_card" />
 
-    <!-- 文件列表 -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvFiles"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/surface_card" />
+        android:background="@color/theme_background">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFiles"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="12dp"
+            android:background="@color/theme_background" />
+
+        <TextView
+            android:id="@+id/tvEmptyFiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:importantForAccessibility="yes"
+            android:paddingHorizontal="@dimen/section_gap"
+            android:textColor="@color/theme_text_secondary"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
+
+    </FrameLayout>
 
 </LinearLayout>

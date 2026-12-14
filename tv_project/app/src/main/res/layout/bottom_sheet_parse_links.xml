@@ -48,7 +48,23 @@
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackground"
-            android:minHeight="48dp" />
+            android:minHeight="48dp"
+            android:contentDescription="重新解析视频链接" />
+
+        <TextView
+            android:id="@+id/closeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:text="关闭"
+            android:textColor="@color/theme_text_secondary"
+            android:textSize="13sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="关闭解析链接" />
     </LinearLayout>
 
     <!-- 分隔线 -->

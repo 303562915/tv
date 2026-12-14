@@ -6,7 +6,8 @@
     android:clickable="true"
     android:focusable="true"
     android:background="?attr/selectableItemBackground"
-    android:minHeight="48dp">
+    android:foreground="@drawable/bg_focus_ring"
+    android:minHeight="56dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,7 +30,8 @@
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:background="@drawable/bg_type_label"
-            android:layout_marginEnd="12dp" />
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no" />
 
         <!-- 链接信息 -->
         <LinearLayout
@@ -75,7 +77,8 @@
             android:paddingBottom="4dp"
             android:background="@drawable/bg_tag_green"
             android:layout_marginStart="8dp"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:importantForAccessibility="no" />
 
     </LinearLayout>
 

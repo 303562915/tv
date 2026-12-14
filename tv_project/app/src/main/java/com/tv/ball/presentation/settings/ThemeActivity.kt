@@ -1,5 +1,6 @@
 package com.tv.ball.presentation.settings
 
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
@@ -13,6 +14,7 @@ import android.widget.Space
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.tv.ball.R
 import com.tv.ball.databinding.ActivityThemeBinding
 import com.tv.ball.di.Dependencies
@@ -65,6 +67,26 @@ class ThemeActivity : AppCompatActivity() {
         // recreate() 前落下当前选择，重建后不会有旧选中态闪一下
         outState.putInt(KEY_SELECTED_COLOR, selectedColor)
         outState.putInt(KEY_SELECTED_NIGHT_MODE, selectedNightMode)
+        currentFocus?.id
+            ?.takeIf { it != View.NO_ID }
+            ?.let { outState.putInt(KEY_FOCUSED_VIEW_ID, it) }
+        val focusedColor = currentFocus?.tag as? ThemeUtils.ThemeColor
+        if (focusedColor != null) outState.putInt(KEY_FOCUSED_COLOR, focusedColor.colorInt)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        val focusedColor = savedInstanceState.getInt(KEY_FOCUSED_COLOR, Int.MIN_VALUE)
+        val target = if (focusedColor != Int.MIN_VALUE) {
+            colorSwatches.firstOrNull {
+                (it.root.tag as? ThemeUtils.ThemeColor)?.colorInt == focusedColor
+            }?.root
+        } else {
+            findViewById<View>(savedInstanceState.getInt(KEY_FOCUSED_VIEW_ID, View.NO_ID))
+        } ?: return
+        target.post {
+            if (!target.isInTouchMode) target.requestFocus()
+        }
     }
 
     // ---------------------------------------------------------------- 主题色
@@ -129,6 +151,7 @@ class ThemeActivity : AppCompatActivity() {
                 Gravity.CENTER
             )
             setImageResource(R.drawable.ic_check_white)
+            setColorFilter(swatchForeground(themeColor.colorInt))
             contentDescription = null
         }
 
@@ -153,7 +176,7 @@ class ThemeActivity : AppCompatActivity() {
         return item
     }
 
-    /** 统一刷新全部色板：选中 = 2dp primary 描边 + 圆内白色对勾 */
+    /** 统一刷新全部色板：选中 = 2dp primary 描边 + 圆内对比色对勾 */
     private fun updateColorSelection() {
         colorSwatches.forEach { swatch ->
             val themeColor = swatch.root.tag as? ThemeUtils.ThemeColor ?: return@forEach
@@ -168,6 +191,8 @@ class ThemeActivity : AppCompatActivity() {
                 )
             )
             swatch.root.isSelected = selected
+            swatch.root.contentDescription =
+                themeColor.colorName + "主题色，" + if (selected) "已选" else "未选"
         }
     }
 
@@ -241,10 +266,13 @@ class ThemeActivity : AppCompatActivity() {
         binding.themePreviewBlock.background = roundedFill(primary, BLOCK_RADIUS_DP)
         binding.themePreviewText.setTextColor(primary)
         binding.themePreviewButton.background = roundedFill(primary, BUTTON_RADIUS_DP)
-        binding.themePreviewButton.setTextColor(
-            ContextCompat.getColor(this, R.color.theme_on_primary)
-        )
+        binding.themePreviewButton.setTextColor(swatchForeground(primary))
     }
+
+    private fun swatchForeground(background: Int): Int =
+        if (ColorUtils.calculateContrast(Color.WHITE, background) >=
+            ColorUtils.calculateContrast(Color.BLACK, background)
+        ) Color.WHITE else Color.BLACK
 
     /** 实心圆角块：预览卡的背景块与「主色按钮」共用。 */
     private fun roundedFill(colorInt: Int, radiusDp: Int): GradientDrawable =
@@ -322,6 +350,8 @@ class ThemeActivity : AppCompatActivity() {
     companion object {
         private const val KEY_SELECTED_COLOR = "theme_activity_selected_color"
         private const val KEY_SELECTED_NIGHT_MODE = "theme_activity_selected_night_mode"
+        private const val KEY_FOCUSED_COLOR = "theme_activity_focused_color"
+        private const val KEY_FOCUSED_VIEW_ID = "theme_activity_focused_view_id"
         private const val COLUMN_COUNT = 4
         private const val SWATCH_SIZE_DP = 44
         private const val CHECK_SIZE_DP = 18

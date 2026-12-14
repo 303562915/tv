@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="4dp"
-    android:minHeight="60dp"
+    android:minHeight="64dp"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
@@ -69,13 +69,13 @@
             android:layout_height="wrap_content"
             android:text="第1集"
             android:textColor="@color/theme_text_secondary"
-            android:textSize="8sp"
+            android:textSize="10sp"
             android:gravity="center"
             android:maxLines="1"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="10sp"
             android:autoSizeStepGranularity="1sp" />
     </LinearLayout>
 

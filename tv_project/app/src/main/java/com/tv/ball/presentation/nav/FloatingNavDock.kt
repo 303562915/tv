@@ -10,6 +10,7 @@ import android.graphics.PorterDuff
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
@@ -304,14 +305,25 @@ class FloatingNavDock @JvmOverloads constructor(
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
+                contentDescription = destination.label
+                foreground = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = barRadius
+                        setColor(Color.TRANSPARENT)
+                        setStroke(dp(2f), activeColor)
+                    })
+                    addState(intArrayOf(), GradientDrawable().apply { setColor(Color.TRANSPARENT) })
+                }
             }
             val icon = ImageView(context).apply {
                 setImageResource(destination.icon)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = destination.label
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             val label = TextView(context).apply {
                 text = destination.label
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
@@ -797,6 +809,7 @@ class FloatingNavDock @JvmOverloads constructor(
     private fun renderItems() {
         iconViews.forEachIndexed { index, icon ->
             val selected = index == selectedIndex
+            itemViews[index].isSelected = selected
             // 图标本身是全白描边矢量图，必须显式 SRC_IN 上色，否则在浅色胶囊上看不见。
             icon.setColorFilter(
                 if (selected) activeColor else idleColor,

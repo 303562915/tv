@@ -19,6 +19,7 @@
         android:paddingBottom="12dp">
 
         <TextView
+            android:id="@+id/episodesHeading"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -44,6 +45,8 @@
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:background="@android:color/transparent"
         app:tabMode="scrollable"
         app:tabIndicatorColor="@color/theme_primary"

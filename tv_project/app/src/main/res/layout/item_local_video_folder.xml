@@ -34,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:paddingStart="@dimen/card_padding"
             android:paddingTop="10dp"
             android:paddingEnd="@dimen/card_padding"

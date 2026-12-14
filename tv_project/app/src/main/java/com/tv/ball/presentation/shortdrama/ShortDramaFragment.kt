@@ -136,7 +136,7 @@ class ShortDramaFragment : Fragment() {
         setupSwipeRefresh()
         observeViewModel()
 
-        binding.emptyView.setOnClickListener { retryFromEmpty() }
+        binding.btnRetry.setOnClickListener { retryFromEmpty() }
         binding.tvFooter.setOnClickListener { retryFromFooter() }
 
         // 兜底：Tab 的「恢复上次分类」是 setupTabs 里 getTabAt(...).select() 做的，
@@ -343,26 +343,23 @@ class ShortDramaFragment : Fragment() {
         if (_binding == null) return
         val hasItems = viewModel.dramas.value.isNotEmpty()
         val footer = binding.tvFooter
+        val canRetry = footerFailed && hasItems
+        footer.isClickable = canRetry
+        footer.isFocusable = canRetry
         when {
-            footerFailed -> {
-                footer.text = "加载失败，点我重试"
-                footer.isClickable = true
+            canRetry -> {
+                footer.text = "加载更多失败，重试"
                 footer.visibility = View.VISIBLE
             }
             noMore && hasItems -> {
                 footer.text = "没有更多了"
-                footer.isClickable = false
                 footer.visibility = View.VISIBLE
             }
             appendRequested && hasItems -> {
                 footer.text = "加载中…"
-                footer.isClickable = false
                 footer.visibility = View.VISIBLE
             }
-            else -> {
-                footer.isClickable = false
-                footer.visibility = View.GONE
-            }
+            else -> footer.visibility = View.GONE
         }
     }
 
@@ -398,18 +395,15 @@ class ShortDramaFragment : Fragment() {
         val firstLoad = loading && empty
         binding.skeletonRecycler.visibility = if (firstLoad) View.VISIBLE else View.GONE
         binding.recyclerView.visibility = if (empty) View.GONE else View.VISIBLE
-        binding.emptyView.visibility = if (empty && !loading) View.VISIBLE else View.GONE
-
-        if (empty && !loading) {
-            // 失败过就换成可点的重试入口；正常空数据（源里就是没货）保持不可点。
-            // 「拿到空结果」不是失败：文案要说清是这个分类暂时没内容、以及可以下拉刷新，
-            // 否则一句「暂无短剧」既看不出原因，也看不出下一步能做什么。
+        val showEmpty = empty && !loading
+        binding.emptyPanel.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        binding.btnRetry.visibility = if (showEmpty && loadFailed) View.VISIBLE else View.GONE
+        if (showEmpty) {
             binding.emptyView.text = if (loadFailed) {
-                "加载失败，点我重试"
+                getString(R.string.home_load_failed)
             } else {
                 "该分类暂时没有短剧，下拉可以刷新"
             }
-            binding.emptyView.isClickable = loadFailed
         }
 
         // 下拉刷新保留系统转圈；首屏交给骨架，翻页不用整页转圈

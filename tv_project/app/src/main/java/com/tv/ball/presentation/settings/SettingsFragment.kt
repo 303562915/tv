@@ -7,6 +7,7 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -216,6 +217,43 @@ class SettingsFragment : Fragment() {
             // 关掉开关时「排除的后缀」整行要跟着置灰，所以刷一次本组显示值
             refreshLocalVideoRow()
             notifySaved()
+        }
+
+        setupSwitchRowInteraction()
+    }
+
+    /**
+     * 整行和开关执行同一动作。遥控器聚焦整行后按确认键即可切换，
+     * 触屏点标题区也会切换，开关仍保留自己的触摸和无障碍操作。
+     */
+    private fun setupSwitchRowInteraction() {
+        val switches = listOf(
+            binding.switchPlaybackAutoNext,
+            binding.switchPlaybackRememberProgress,
+            binding.switchPlaybackLongPressLock,
+            binding.switchSkipIntro,
+            binding.switchSkipOutro,
+            binding.switchAdSkip,
+            binding.switchPreloadNext,
+            binding.switchAutoRoute,
+            binding.switchExactSeek,
+            binding.switchMobileData,
+            binding.switchPlaybackBackground,
+            binding.switchLocalVideoExcludeTs
+        )
+        val ripple = TypedValue()
+        requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+
+        switches.forEach { toggle ->
+            val row = toggle.parent as? View ?: return@forEach
+            toggle.isFocusable = false
+            toggle.isFocusableInTouchMode = false
+            row.isClickable = true
+            row.isFocusable = true
+            row.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            row.setBackgroundResource(ripple.resourceId)
+            row.foreground = ContextCompat.getDrawable(requireContext(), R.drawable.bg_focus_ring)
+            row.setOnClickListener { toggle.toggle() }
         }
     }
 
@@ -724,8 +762,8 @@ class SettingsFragment : Fragment() {
         var sectionTitle: View? = null
         for (i in 0 until container.childCount) {
             val child = container.getChildAt(i)
-            // 搜索框自己也是 TextView 子类，别把它当成小节标题收进来
-            if (child === b.settingsSearchInput) continue
+            // 搜索框和空态也是 TextView，不能当成小节标题。
+            if (child === b.settingsSearchInput || child === b.settingsSearchEmpty) continue
             when (child) {
                 is MaterialCardView -> {
                     // 每张卡片归到它上面最近那个小节标题
@@ -829,19 +867,21 @@ class SettingsFragment : Fragment() {
                 visibleSections.add(sectionTitle)
             }
         }
-        // 分隔线跟着上面那一行走
-        for ((row, divider) in searchDividers) {
-            divider.visibility = if (visibleRows.contains(row)) View.VISIBLE else View.GONE
-        }
-        // 卡片里一行都没命中就收起整张卡
+        // 分隔线只留在可见行之间，筛选后的末行不画线。
         for ((card, rows) in searchCards) {
-            val anyVisible = rows.any { visibleRows.contains(it) }
-            card.visibility = if (anyVisible) View.VISIBLE else View.GONE
+            val lastVisible = rows.lastOrNull { it in visibleRows }
+            card.visibility = if (lastVisible != null) View.VISIBLE else View.GONE
+            for (row in rows) {
+                searchDividers[row]?.visibility =
+                    if (row in visibleRows && row !== lastVisible) View.VISIBLE else View.GONE
+            }
         }
         // 小节标题：本小节至少一行可见时才显示
         for (title in searchSectionTitles) {
             title.visibility = if (visibleSections.contains(title)) View.VISIBLE else View.GONE
         }
+        _binding?.settingsSearchEmpty?.visibility =
+            if (query.isNotEmpty() && visibleRows.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun secondsLabel(seconds: Int): String =

@@ -36,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -3745,6 +3746,10 @@ class VideoPlayerActivity : AppCompatActivity() {
         // 创建底部弹窗
         val bottomSheet = com.google.android.material.bottomsheet.BottomSheetDialog(this, R.style.FullWidthBottomSheetDialog)
         val dialogView = layoutInflater.inflate(R.layout.bottom_sheet_all_episodes, null)
+        ViewCompat.setAccessibilityHeading(
+            dialogView.findViewById(R.id.episodesHeading),
+            true
+        )
         bottomSheet.setContentView(dialogView)
 
         val tabLayout = dialogView.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tabLayout)
@@ -3994,6 +3999,10 @@ class VideoPlayerActivity : AppCompatActivity() {
      */
     private fun showFullscreenEpisodeDialog(allEpisodes: List<Episode>, displayEpisodes: List<Episode>) {
         val dialogView = layoutInflater.inflate(com.tv.ball.R.layout.dialog_episode_list_fullscreen, null)
+        ViewCompat.setAccessibilityHeading(
+            dialogView.findViewById(com.tv.ball.R.id.episodesHeading),
+            true
+        )
         val recyclerView = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(
             com.tv.ball.R.id.episodeRecyclerView
         )
@@ -4062,6 +4071,10 @@ class VideoPlayerActivity : AppCompatActivity() {
      */
     private fun showTabsEpisodeDialog(allEpisodes: List<Episode>, episodeGroups: List<EpisodeGroup>) {
         val dialogView = layoutInflater.inflate(com.tv.ball.R.layout.dialog_episode_list_with_tabs, null)
+        ViewCompat.setAccessibilityHeading(
+            dialogView.findViewById(com.tv.ball.R.id.episodesHeading),
+            true
+        )
         val tabLayout = dialogView.findViewById<com.google.android.material.tabs.TabLayout>(
             com.tv.ball.R.id.sourceTabLayout
         )

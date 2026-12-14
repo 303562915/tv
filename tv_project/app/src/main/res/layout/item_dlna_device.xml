@@ -7,6 +7,7 @@
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:background="?attr/selectableItemBackground"
+    android:foreground="@drawable/bg_focus_ring"
     android:clickable="true"
     android:focusable="true">
 
@@ -29,21 +30,27 @@
 
         <TextView
             android:id="@+id/deviceName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="智能电视"
             android:textSize="15sp"
             android:textColor="@color/theme_text_primary"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:id="@+id/deviceIp"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="192.168.1.100"
             android:textSize="@dimen/text_caption"
             android:textColor="@color/theme_text_secondary"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:ellipsize="middle"
+            android:importantForAccessibility="no" />
     </LinearLayout>
 
     <ImageView

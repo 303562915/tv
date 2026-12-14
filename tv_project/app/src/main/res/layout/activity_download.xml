@@ -29,6 +29,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:foreground="@drawable/bg_focus_ring"
                 android:contentDescription="菜单"
                 android:padding="12dp"
                 android:scaleType="centerInside"
@@ -49,6 +50,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:foreground="@drawable/bg_focus_ring"
                 android:contentDescription="筛选"
                 android:padding="12dp"
                 android:scaleType="centerInside"
@@ -69,6 +71,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:foreground="@drawable/bg_focus_ring"
                 android:contentDescription="更多"
                 android:padding="12dp"
                 android:scaleType="centerInside"
@@ -93,6 +96,8 @@
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackground"
+            android:foreground="@drawable/bg_focus_ring"
+            android:gravity="center_vertical"
             android:contentDescription="下载保存目录"
             android:visibility="gone"
             android:minHeight="48dp" />
@@ -115,6 +120,9 @@
                     android:id="@+id/tabAll"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:focusable="true"
+                    android:clickable="true"
                     android:text="@string/download_tab_all"
                     android:textSize="@dimen/text_body"
                     android:textColor="?attr/colorPrimary"
@@ -122,12 +130,16 @@
                     android:gravity="center"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:background="?attr/selectableItemBackground" />
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_focus_ring" />
 
                 <TextView
                     android:id="@+id/tabDownloading"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:focusable="true"
+                    android:clickable="true"
                     android:text="@string/download_tab_downloading"
                     android:textSize="@dimen/text_body"
                     android:textColor="@color/theme_text_secondary"
@@ -135,12 +147,16 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:layout_marginStart="4dp"
-                    android:background="?attr/selectableItemBackground" />
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_focus_ring" />
 
                 <TextView
                     android:id="@+id/tabCompleted"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:focusable="true"
+                    android:clickable="true"
                     android:text="@string/download_tab_completed"
                     android:textSize="@dimen/text_body"
                     android:textColor="@color/theme_text_secondary"
@@ -148,12 +164,16 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:layout_marginStart="4dp"
-                    android:background="?attr/selectableItemBackground" />
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_focus_ring" />
 
                 <TextView
                     android:id="@+id/tabError"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:focusable="true"
+                    android:clickable="true"
                     android:text="@string/download_tab_error"
                     android:textSize="@dimen/text_body"
                     android:textColor="@color/theme_text_secondary"
@@ -161,12 +181,16 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:layout_marginStart="4dp"
-                    android:background="?attr/selectableItemBackground" />
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_focus_ring" />
 
                 <TextView
                     android:id="@+id/tabScheduled"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:focusable="true"
+                    android:clickable="true"
                     android:text="@string/download_tab_scheduled"
                     android:textSize="@dimen/text_body"
                     android:textColor="@color/theme_text_secondary"
@@ -174,7 +198,8 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:layout_marginStart="4dp"
-                    android:background="?attr/selectableItemBackground" />
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_focus_ring" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -194,8 +219,21 @@
                 android:paddingEnd="12dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="96dp"
+                android:importantForAccessibility="yes"
                 android:clipToPadding="false"
                 android:scrollbars="none" />
+
+            <TextView
+                android:id="@+id/tvEmptyDownloads"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:importantForAccessibility="yes"
+                android:paddingHorizontal="@dimen/section_gap"
+                android:textColor="@color/theme_text_secondary"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
 
             <!-- 遮罩层 -->
             <View

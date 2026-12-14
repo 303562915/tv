@@ -1,9 +1,11 @@
 package com.tv.ball.presentation.player
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.tv.ball.R
 
@@ -35,7 +37,11 @@ class ParseLinkAdapter(
         val link = links[position]
         
         holder.typeLabel.text = link.type
-        holder.linkTitle.text = "链接 ${position + 1}"
+        holder.linkTitle.text = if (link.isCurrent) {
+            "正在播放 · 链接 ${position + 1}"
+        } else {
+            "链接 ${position + 1}"
+        }
         holder.linkUrl.text = link.url
         
         // 设置类型标签颜色
@@ -45,10 +51,22 @@ class ParseLinkAdapter(
             "FLV" -> 0xFFFB8C00.toInt()
             else -> 0xFF757575.toInt()
         }
-        holder.typeLabel.setBackgroundColor(color)
+        holder.typeLabel.backgroundTintList = ColorStateList.valueOf(color)
         
         // 显示/隐藏当前播放标识
         holder.currentLabel.visibility = if (link.isCurrent) View.VISIBLE else View.GONE
+        holder.linkTitle.setTextColor(
+            ContextCompat.getColor(
+                holder.itemView.context,
+                if (link.isCurrent) R.color.theme_primary else R.color.theme_text_primary
+            )
+        )
+        holder.itemView.contentDescription = buildString {
+            append(link.type)
+            append("，链接 ${position + 1}")
+            if (link.isCurrent) append("，当前播放")
+            append("，${link.url}")
+        }
         
         holder.itemView.setOnClickListener {
             onLinkClick(link)

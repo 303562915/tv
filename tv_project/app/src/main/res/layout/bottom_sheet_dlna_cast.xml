@@ -68,6 +68,7 @@
             android:clickable="true"
             android:focusable="true"
             android:tint="@color/theme_primary"
+            android:foreground="@drawable/bg_focus_ring"
             android:contentDescription="刷新设备列表" />
     </LinearLayout>
 
@@ -143,6 +144,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground"
+        android:foreground="@drawable/bg_focus_ring"
         android:clickable="true"
         android:focusable="true">
 
@@ -183,6 +185,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground"
+        android:foreground="@drawable/bg_focus_ring"
         android:clickable="true"
         android:focusable="true">
 
@@ -223,6 +226,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground"
+        android:foreground="@drawable/bg_focus_ring"
         android:clickable="true"
         android:focusable="true">
 
@@ -252,6 +256,7 @@
         android:textColor="@color/theme_text_secondary"
         android:gravity="center"
         android:background="?attr/selectableItemBackground"
+        android:foreground="@drawable/bg_focus_ring"
         android:clickable="true"
         android:focusable="true" />
 

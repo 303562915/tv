@@ -148,6 +148,18 @@ class DownloadAdapter(
     inner class ViewHolder(private val binding: ItemDownloadBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
+        init {
+            binding.root.setOnFocusChangeListener { _, hasFocus ->
+                binding.root.strokeWidth = if (hasFocus) dp(2) else 0
+                if (hasFocus) {
+                    binding.root.setStrokeColor(primaryText)
+                }
+            }
+        }
+
+        private fun dp(value: Int): Int =
+            (value * binding.root.resources.displayMetrics.density + 0.5f).toInt()
+
         private val secondaryText = ContextCompat.getColor(
             binding.root.context,
             com.tv.ball.R.color.theme_text_secondary

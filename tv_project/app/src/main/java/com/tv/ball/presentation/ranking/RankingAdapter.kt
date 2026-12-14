@@ -31,6 +31,12 @@ class RankingAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: RankingItem) {
+            binding.root.isFocusable = true
+            binding.root.isClickable = true
+            binding.root.foreground = androidx.core.content.ContextCompat.getDrawable(
+                binding.root.context,
+                R.drawable.bg_focus_ring
+            )
             binding.tvRank.text = item.rank.toString()
             binding.tvTitle.text = item.title
             binding.tvPlatform.text = item.platform

@@ -31,6 +31,11 @@ class FilePickerAdapter(
 
         fun bind(item: FileItem) {
             binding.tvFileName.text = item.name
+            binding.root.contentDescription = when {
+                item.name == ".." -> "上级文件夹"
+                item.isDirectory -> "文件夹：${item.name}，点按打开"
+                else -> "文件：${item.name}，点按选择"
+            }
 
             // 设置图标
             if (item.isDirectory) {
@@ -41,7 +46,7 @@ class FilePickerAdapter(
 
             // 显示修改时间
             if (item.lastModified > 0) {
-                val dateFormat = SimpleDateFormat("M月 dd, yyyy HH:mm 下午", Locale.CHINA)
+                val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
                 binding.tvFileDate.text = dateFormat.format(Date(item.lastModified))
             } else {
                 binding.tvFileDate.text = ""
