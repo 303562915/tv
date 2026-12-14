@@ -29,13 +29,14 @@ object VideoSourceManager {
             6 to "2",    // 国产剧 -> /channel/2.html
             8 to "2"     // 日韩剧 -> /channel/2.html
         ),
+        // 在线之家现在的分类 id：1=电影 2=美剧 3=韩剧 4=日剧 5=泰剧 6=动漫（没有综艺）
         "zxzj" to mapOf(
             1 to "1",    // 电影
-            2 to "2",    // 剧集
-            3 to "3",    // 综艺
-            4 to "4",    // 动漫
-            6 to "2",    // 国产剧 -> 剧集
-            8 to "2"     // 日韩剧 -> 剧集
+            2 to "2",    // 剧集 -> 美剧
+            3 to "1",    // 综艺：站里没有综艺，退到电影页
+            4 to "6",    // 动漫
+            6 to "2",    // 国产剧 -> 美剧
+            8 to "3"     // 日韩剧 -> 韩剧
         ),
         "dadaqu" to mapOf(
             1 to "1",    // 电影
@@ -183,10 +184,14 @@ object VideoSourceManager {
                             .replace("{extra}", "")
                     }
                     "zxzj" -> {
-                        // 在线之家 URL格式: list/{category}-{page}.html
-                        config.baseUrl
-                            .replace("{category}", mappedCategory)
-                            .replace("{page}", page.toString())
+                        // 在线之家改版后（苹果CMS vii 模板）：
+                        //   第 1 页  -> /vodtype/{cat}.html
+                        //   第 N 页  -> /vodshow/{cat}-----------{N}.html
+                        if (page <= 1) {
+                            config.baseUrl.replace("{category}", mappedCategory)
+                        } else {
+                            "https://www.zxzjhd.com/vodshow/$mappedCategory-----------$page.html"
+                        }
                     }
                     "dadaqu" -> {
                         // 达达趣 URL格式: show/{category}-{area}-{year}-{lang}-{letter}-{by}-{class}-{page}-{limit}-{order}-{extra}.html
@@ -237,7 +242,7 @@ object VideoSourceManager {
             "iqiyi" -> "https://iqiyizyapi.com/api.php/provide/vod/?ac=videolist&wd=$keyword"
             "360zy" -> "https://360zy5.com/api.php/provide/vod/?ac=videolist&wd=$keyword"
             "ffzy5" -> "http://ffzy5.tv/api.php/provide/vod/?ac=videolist&wd=$keyword"
-            "dbzy" -> "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/json/?ac=videolist&wd=$keyword"
+            "dbzy" -> "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&wd=$keyword"
             "niuniuzy3" -> "http://niuniuzy3.com/api.php/provide/vod/?ac=videolist&wd=$keyword"
             "hongniu" -> "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&wd=$keyword"
             "libvod" -> "https://www.libvio.cc/api.php/provide/vod/?ac=videolist&wd=$keyword"
@@ -250,12 +255,12 @@ object VideoSourceManager {
     fun getSearchWebUrl(sourceKey: String, keyword: String): String {
         return when (sourceKey) {
             "keke" -> {
-                // 可可影视搜索使用IP地址
-                "https://103.194.185.51:51120/search?t=bGEt7qN3fnzhrkO989OwEA==&k=$keyword"
+                // 旧 IP 103.194.185.51:51120 已连不上，主域换成 keke1.app（整站有 cdndefend JS 挑战，能否取到内容待验证）
+                "https://www.keke1.app/search?t=bGEt7qN3fnzhrkO989OwEA==&k=$keyword"
             }
             "zxzj" -> {
-                // 在线之家搜索
-                "https://www.zxzjhd.com/search.html?wd=$keyword"
+                // 在线之家改版后搜索入口变成 /vodsearch/-------------.html?wd=（旧的 /search.html 现在直接 500）
+                "https://www.zxzjhd.com/vodsearch/-------------.html?wd=$keyword"
             }
             "dadaqu" -> {
                 // 达达趣搜索
@@ -275,7 +280,7 @@ object VideoSourceManager {
                     "iqiyi" -> "https://iqiyizyapi.com/api.php/provide/vod/?ac=videolist&ids=$videoId"
                     "360zy" -> "https://360zy5.com/api.php/provide/vod/?ac=videolist&ids=$videoId"
                     "ffzy5" -> "http://ffzy5.tv/api.php/provide/vod/?ac=videolist&ids=$videoId"
-                    "dbzy" -> "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/json/?ac=videolist&ids=$videoId"
+                    "dbzy" -> "https://api.apibdzy.com/api.php/provide/vod/?ac=videolist&ids=$videoId"
                     "niuniuzy3" -> "http://niuniuzy3.com/api.php/provide/vod/?ac=videolist&ids=$videoId"
                     "hongniu" -> "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&ids=$videoId"
                     "jisuzy" -> "http://jisuziyuan999.com/api.php/provide/vod/?ac=videolist&ids=$videoId"

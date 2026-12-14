@@ -721,12 +721,11 @@ class WebDetailParser : VideoDetailParser {
         try {
             Log.d("WebDetailParser", "开始解析在线之家剧集")
             
-            // 在线之家可能的HTML结构：
-            // <a href="/video/4446-1-1.html">第1集</a>
-            // 或者类似libvod的结构
+            // 在线之家改版后的HTML结构：
+            // <ul class="stui-content__playlist clearfix"><li><a href="/vodplay/4601-1-1.html">1080P</a></li></ul>
             
             // 模式1: 直接匹配播放链接
-            val pattern1 = """<a[^>]*href="(/video/\d+-\d+-\d+\.html)"[^>]*>([^<]+)</a>""".toRegex()
+            val pattern1 = """<a[^>]*href="(/vodplay/\d+-\d+-\d+\.html)"[^>]*>([^<]+)</a>""".toRegex()
             
             var episodeCount = 0
             for (match in pattern1.findAll(html)) {
@@ -759,7 +758,7 @@ class WebDetailParser : VideoDetailParser {
                 Log.d("WebDetailParser", "尝试备用解析方式")
                 
                 // 备用模式：查找所有播放链接
-                val pattern2 = """<a[^>]*href="(/play/[^"]+)"[^>]*>([^<]+)</a>""".toRegex()
+                val pattern2 = """<a[^>]*href="(/(?:vod)?play/[^"]+)"[^>]*>([^<]+)</a>""".toRegex()
                 for (match in pattern2.findAll(html)) {
                     var url = match.groupValues[1]
                     val name = match.groupValues[2].trim()

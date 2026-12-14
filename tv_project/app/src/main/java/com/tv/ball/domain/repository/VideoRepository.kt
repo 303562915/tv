@@ -425,17 +425,16 @@ class VideoRepository(
                 // 在线之家搜索结果解析
                 val baseUrl = "https://www.zxzjhd.com"
                 
-                // 搜索结果的HTML结构：包含图片和标题
-                // <a href="/detail/4561.html">
-                //   <img data-original="//img9.doubanio.com/view/photo/s_ratio_poster/public/p2885787484.jpg">
-                //   <h4>标题</h4>
+                // 搜索结果的HTML结构（改版后的苹果CMS vii 模板）：
+                // <a class="stui-vodlist__thumb lazyload" href="/voddetail/4561.html"
+                //    title="标题" data-original="https://img1.doubanio.com/...">
                 // </a>
-                val fullPattern = """<a[^>]*href="(/detail/\d+\.html)"[^>]*>.*?<img[^>]*data-original="([^"]+)".*?<h4>([^<]+)</h4>""".toRegex(RegexOption.DOT_MATCHES_ALL)
+                val fullPattern = """href="(/voddetail/\d+\.html)"[^>]*title="([^"]+)"[^>]*data-original="([^"]+)"""".toRegex()
                 
                 for (match in fullPattern.findAll(cleanHtml)) {
                     val link = match.groupValues[1]
-                    var imageUrl = match.groupValues[2].trim()
-                    val title = match.groupValues[3].trim()
+                    val title = match.groupValues[2].trim()
+                    var imageUrl = match.groupValues[3].trim()
                     
                     if (title.isNotEmpty()) {
                         // 修复图片URL - 补全协议
@@ -460,7 +459,7 @@ class VideoRepository(
                 
                 // 如果没有匹配到，尝试仅标题模式（无图片）
                 if (results.isEmpty()) {
-                    val titleOnlyPattern = """<a[^>]*href="(/detail/\d+\.html)"[^>]*>.*?<h4>([^<]+)</h4>""".toRegex(RegexOption.DOT_MATCHES_ALL)
+                    val titleOnlyPattern = """href="(/voddetail/\d+\.html)"[^>]*title="([^"]+)"""".toRegex()
                     
                     for (match in titleOnlyPattern.findAll(cleanHtml)) {
                         val link = match.groupValues[1]
