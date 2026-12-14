@@ -264,6 +264,7 @@ class ShortDramaPlayerActivity : AppCompatActivity(), ShortDramaPlayerHost {
     private fun showFinishOverlay() {
         binding.tvFinishTitle.text = "已看完全集"
         binding.finishOverlay.visibility = View.VISIBLE
+        binding.btnReplay.requestFocus()
     }
 
     private fun hideFinishOverlay() {

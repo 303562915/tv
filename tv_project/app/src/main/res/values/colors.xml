@@ -15,10 +15,10 @@
     <color name="teal_700">#FF018786</color>
 
     <!-- ===== M3 角色（light） ===== -->
-    <color name="primary">#FF007AFF</color>
-    <color name="theme_primary">#FF007AFF</color>
+    <color name="primary">#FF005CBF</color>
+    <color name="theme_primary">#FF005CBF</color>
     <color name="theme_on_primary">#FFFFFFFF</color>
-    <color name="theme_accent">#FF007AFF</color>
+    <color name="theme_accent">#FF005CBF</color>
     <color name="theme_primary_container">#FFD8E2FF</color>
     <color name="theme_on_primary_container">#FF0E448E</color>
     <color name="theme_secondary">#FF405E96</color>
@@ -68,10 +68,10 @@
     <color name="theme_on_error_container">#FF410002</color>
     <color name="theme_info">#FF405E96</color>
 
-    <color name="theme_gradient_start">#FF007AFF</color>
+    <color name="theme_gradient_start">#FF005CBF</color>
     <color name="theme_gradient_end">#FF405E96</color>
     <color name="theme_selected_bg">#FFD8E2FF</color>
-    <color name="theme_selected_border">#FF007AFF</color>
+    <color name="theme_selected_border">#FF005CBF</color>
     <color name="theme_divider">#24181C23</color>
     <color name="theme_overlay">#33000000</color>
     <color name="theme_highlight">#FFD8E2FF</color>
@@ -81,8 +81,8 @@
     <color name="unselected_bg">#FFF5F3F6</color>
     <color name="unselected_text">#FF414755</color>
 
-    <color name="player_progress_played">#FF007AFF</color>
-    <color name="player_progress_buffered">#4D007AFF</color>
+    <color name="player_progress_played">#FF005CBF</color>
+    <color name="player_progress_buffered">#4D005CBF</color>
     <color name="player_progress_unplayed">#33FFFFFF</color>
 
     <color name="episode_movie_bg">#FFD8E2FF</color>
@@ -94,7 +94,7 @@
     <color name="episode_chip_bg">#FFF2F1F5</color>
     <color name="episode_chip_bg_selected">#FFE6E5EC</color>
     <color name="episode_chip_text">#FF3A3F4A</color>
-    <color name="episode_chip_text_selected">#FF007AFF</color>
+    <color name="episode_chip_text_selected">#FF005CBF</color>
     <!-- 竖屏详情功能行（下载/收藏/投屏/分享/解析）图标与文字 -->
     <color name="detail_action_tint">#FF7C818C</color>
 
@@ -108,5 +108,5 @@
     <color name="nav_capsule_stroke">#00FFFFFF</color>
     <color name="nav_lens">#FFF5F3F6</color>
     <color name="nav_item_idle">#FF414755</color>
-    <color name="nav_badge">#FF007AFF</color>
+    <color name="nav_badge">#FF005CBF</color>
 </resources>

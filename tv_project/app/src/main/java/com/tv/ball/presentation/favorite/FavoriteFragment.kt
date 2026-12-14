@@ -252,6 +252,7 @@ class FavoriteFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.hasFavorites.collect { hasFavorites ->
                 binding.btnClearAll.isEnabled = hasFavorites
+                binding.btnClearAll.alpha = if (hasFavorites) 1f else 0.4f
             }
         }
     }
@@ -353,6 +354,8 @@ class FavoriteFragment : Fragment() {
             setBackgroundResource(
                 if (selected) R.drawable.bg_fav_chip_selected else R.drawable.bg_fav_chip_normal
             )
+            isSelected = selected
+            foreground = ContextCompat.getDrawable(context, R.drawable.bg_fav_chip_focus)
             isClickable = true
             isFocusable = true
             setOnClickListener {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  深色同样取参考项目 unicanta 的 FlPalette：种子 #007AFF，深色 primary 抬到 #2F83FF，
+  深色同样取参考项目 unicanta 的 FlPalette：种子 #007AFF，主色调整为更明亮的蓝，
   表面从 6 → 15 → 21 → 27 只往亮里走，卡片不会陷进页面。
 -->
 <resources>
@@ -14,10 +14,10 @@
     <color name="teal_700">#FF018786</color>
 
     <!-- ===== M3 角色（dark） ===== -->
-    <color name="primary">#FF2F83FF</color>
-    <color name="theme_primary">#FF2F83FF</color>
-    <color name="theme_on_primary">#FFFFFFFF</color>
-    <color name="theme_accent">#FF2F83FF</color>
+    <color name="primary">#FF83B2FF</color>
+    <color name="theme_primary">#FF83B2FF</color>
+    <color name="theme_on_primary">#FF001B3D</color>
+    <color name="theme_accent">#FF83B2FF</color>
     <color name="theme_primary_container">#FF0E448E</color>
     <color name="theme_on_primary_container">#FFD8E2FF</color>
     <color name="theme_secondary">#FFADC6FF</color>
@@ -67,10 +67,10 @@
     <color name="theme_on_error_container">#FFFFDAD6</color>
     <color name="theme_info">#FFADC6FF</color>
 
-    <color name="theme_gradient_start">#FF2F83FF</color>
+    <color name="theme_gradient_start">#FF83B2FF</color>
     <color name="theme_gradient_end">#FFADC6FF</color>
     <color name="theme_selected_bg">#FF1B3C73</color>
-    <color name="theme_selected_border">#FF2F83FF</color>
+    <color name="theme_selected_border">#FF83B2FF</color>
     <color name="theme_divider">#24F5F6FF</color>
     <color name="theme_overlay">#7A000000</color>
     <color name="theme_highlight">#FF0E448E</color>
@@ -80,8 +80,8 @@
     <color name="unselected_bg">#FF1B1B1E</color>
     <color name="unselected_text">#FFC1C6D7</color>
 
-    <color name="player_progress_played">#FF2F83FF</color>
-    <color name="player_progress_buffered">#4D2F83FF</color>
+    <color name="player_progress_played">#FF83B2FF</color>
+    <color name="player_progress_buffered">#4D83B2FF</color>
     <color name="player_progress_unplayed">#33FFFFFF</color>
 
     <color name="episode_movie_bg">#FF0E448E</color>
@@ -93,7 +93,7 @@
     <color name="episode_chip_bg">#FF2A2A2E</color>
     <color name="episode_chip_bg_selected">#FF3A3A41</color>
     <color name="episode_chip_text">#FFD7DAE2</color>
-    <color name="episode_chip_text_selected">#FF7FB4FF</color>
+    <color name="episode_chip_text_selected">#FF83B2FF</color>
     <color name="detail_action_tint">#FFA8AEBA</color>
 
     <!-- ===== 播放器横屏控件（夜间同样白系，播放器底色恒为黑） ===== -->
@@ -106,5 +106,5 @@
     <color name="nav_capsule_stroke">#00FFFFFF</color>
     <color name="nav_lens">#FF404042</color>
     <color name="nav_item_idle">#FFC1C6D7</color>
-    <color name="nav_badge">#FF2F83FF</color>
+    <color name="nav_badge">#FF83B2FF</color>
 </resources>

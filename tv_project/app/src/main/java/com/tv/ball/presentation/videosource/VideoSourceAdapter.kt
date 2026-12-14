@@ -36,10 +36,9 @@ class VideoSourceAdapter(
         fun bind(source: VideoSource) {
             nameText.text = source.name
 
-            // 卡片只表达结构：一律 card 底、无描边；状态落在文字上
+            // 常态使用 card 底；来源选择落在状态文字，遥控器焦点由主题描边提示
             val cardView = itemView as com.google.android.material.card.MaterialCardView
             val context = itemView.context
-            cardView.strokeWidth = 0
             cardView.setCardBackgroundColor(ContextCompat.getColor(context, R.color.surface_card))
             nameText.setTextColor(ContextCompat.getColor(context, R.color.theme_text_primary))
 

@@ -620,6 +620,8 @@
             android:layout_height="48dp"
             android:background="@android:color/transparent"
             android:contentDescription="锁定"
+            android:focusable="true"
+            android:foreground="@drawable/bg_focus_ring"
             android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/closure_unlock_btn"
